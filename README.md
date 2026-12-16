@@ -4,7 +4,7 @@ Where the 1,248 players at the 2026 FIFA World Cup were born, and how many playe
 
 **Live site:** https://not-in-scope.github.io/world-cup-2026-birthplaces/
 
-- `index.html` is the whole page. It loads d3, topojson and Chart.js from jsDelivr.
+- `index.html` is the whole page. All 65 birth countries and 48 teams are shown in scrollable panels. It loads d3, topojson and Chart.js from jsDelivr.
 - `data/world_cup_2026_birth_countries.csv` has one row for each birth country and team pair: players, percent of the 26-player squad, and whether the birth country is the team's own country.
 - `scripts/fetch_birthplaces.js` rebuilds the CSV. Open Wikipedia's [2026 FIFA World Cup squads](https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads) page, paste the script into the browser console, and it downloads a fresh CSV.
 

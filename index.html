@@ -41,6 +41,9 @@ svg path{vector-effect:non-scaling-stroke}
 .zc{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}
 .zc button{font:inherit;font-size:15px;width:32px;height:32px;border-radius:8px;border:.5px solid var(--bd);background:var(--surf);color:var(--tp);cursor:pointer;line-height:1}
 .zc button.fit{font-size:11px;width:auto;padding:0 6px}
+.scrollbox{max-height:560px;overflow-y:auto;border:.5px solid var(--bd);border-radius:8px;padding:4px 4px 4px 0}
+.scrollbox thead th{position:sticky;top:0;background:var(--surf);z-index:1}
+.scrollhint{font-size:12px;color:var(--tm);margin:4px 0 0}
 .zhint{font-size:12px;color:var(--tm);margin-top:4px}
 </style>
 </head>
@@ -57,9 +60,9 @@ svg path{vector-effect:non-scaling-stroke}
 <div class="tip" id="ovTip" aria-live="polite"></div>
 
 <h2>Teams with the most players born abroad</h2>
-<p class="sub">Share of each 26-player squad born outside the country it played for. Top 20 of 48 shown. Click a bar to see where that squad was born.</p>
-<div id="tmWrap" style="position:relative;height:700px"><canvas id="tm" role="img" aria-label="Ranked bar chart of World Cup teams by percent of squad born abroad"></canvas></div>
-<button class="more" id="tmMore">Show all 48 teams</button>
+<p class="sub">Share of each 26-player squad born outside the country it played for, all 48 teams. Click a bar to see where that squad was born.</p>
+<div class="scrollbox" tabindex="0" aria-label="All 48 teams, scrollable"><div id="tmWrap" style="position:relative;height:700px"><canvas id="tm" role="img" aria-label="Ranked bar chart of all 48 World Cup teams by percent of squad born abroad"></canvas></div></div>
+<p class="scrollhint">Scroll inside the panel to see all 48 teams.</p>
 
 <h2>Biggest birth-country-to-team flows</h2>
 <p class="sub">The largest groups of players born in one country who played for a different team.</p>
@@ -69,9 +72,10 @@ svg path{vector-effect:non-scaling-stroke}
 <div class="seg" id="ovSort" role="group" aria-label="Rank birth countries by"><button data-m="abroad" aria-pressed="true">Most played elsewhere</button><button data-m="total" aria-pressed="false">Most born there</button></div>
 <p class="sub" id="cmpSub"></p>
 <div class="legend"><span><i class="sw b"></i>Played for their birth country</span><span><i class="sw o"></i>Played for another nation</span></div>
-<div style="position:relative;height:560px"><canvas id="ov" role="img" aria-label="Share of all World Cup players by birth country, top 15"></canvas></div>
-<div class="tw"><table id="tbl" style="margin-top:1.25rem"><thead></thead><tbody></tbody></table></div>
-<button class="more" id="moreBtn"></button>
+<div class="scrollbox" tabindex="0" aria-label="All birth countries, scrollable"><div id="ovWrap" style="position:relative;height:560px"><canvas id="ov" role="img" aria-label="Share of all World Cup players by birth country, all 65 countries"></canvas></div></div>
+<p class="scrollhint" id="ovHint2"></p>
+<div class="scrollbox tw" style="margin-top:1.25rem;padding:0" tabindex="0" aria-label="Table of all birth countries, scrollable"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+<p class="scrollhint">All 65 birth countries. Select a column heading to sort, or a row to drill down.</p>
 
 <h2 id="dh">Drill down</h2>
 <div class="ctl">
@@ -205,16 +209,15 @@ function drawOverview(){
  }}
 segs('ovMode',m=>{ovMode=m;drawOverview()});
 
+const topAxis=o=>{o.x.position='top';return o};
 const axisOpts=(max,fmt)=>({x:{max,grid:{color:C.grid},border:{color:C.axis},ticks:{color:C.ink2,callback:fmt}},y:{grid:{display:false},border:{color:C.axis},ticks:{color:C.ink2,autoSkip:false}}});
-let tmAll=false,tmChart=null;
-function drawTeams(){const list=tmAll?teamRank:teamRank.slice(0,20);
- document.getElementById('tmWrap').style.height=(list.length*30+60)+'px';
- document.getElementById('tmMore').textContent=tmAll?'Show top 20':'Show all 48 teams';
+let tmChart=null;
+function drawTeams(){const list=teamRank;
+ document.getElementById('tmWrap').style.height=(list.length*26+50)+'px';
  if(tmChart)tmChart.destroy();
  tmChart=new Chart(document.getElementById('tm'),{type:'bar',data:{labels:list,datasets:[{data:list.map(SQpct),backgroundColor:C.orange,borderRadius:{topRight:4,bottomRight:4},borderSkipped:'left',maxBarThickness:20}]},
  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',onClick:(e,els)=>{if(els.length)drill('team',list[els[0].index],true)},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'},
- plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=list[c.dataIndex];const top=Object.entries(SQ[t]).filter(([b])=>b!==t).sort((a,b)=>b[1]-a[1])[0];return [`${f0(c.raw)} born abroad (${abroadN(t)} of 26)`].concat(top?[`Most from ${top[0]}: ${top[1]}`]:[])}}}},scales:axisOpts(100,v=>v+'%')}});}
-document.getElementById('tmMore').onclick=()=>{tmAll=!tmAll;drawTeams()};
+ plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=list[c.dataIndex];const top=Object.entries(SQ[t]).filter(([b])=>b!==t).sort((a,b)=>b[1]-a[1])[0];return [`${f0(c.raw)} born abroad (${abroadN(t)} of 26)`].concat(top?[`Most from ${top[0]}: ${top[1]}`]:[])}}}},scales:topAxis(axisOpts(100,v=>v+'%'))}});}
 
 const flows=PAIRS.filter(p=>p[0]!==p[1]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).slice(0,12);
 document.getElementById('flows').innerHTML=flows.map(([b,t,n])=>`<li><button data-t="${t}">Born in ${b} → played for ${t}</button> <span class="n">${n} players, ${f0(n/SQUAD*100)} of ${t}'s squad</span></li>`).join('');
@@ -224,31 +227,32 @@ let ovSort='abroad',ovChart=null;
 const endLab={id:'endLab',afterDatasetsDraw(ch){const{ctx}=ch;const rows=ch.$rows;ctx.save();ctx.font='12px -apple-system,Segoe UI,sans-serif';ctx.fillStyle=C.ink2;ctx.textBaseline='middle';
  rows.forEach((r,i)=>{const a=ch.getDatasetMeta(0).data[i],b=ch.getDatasetMeta(1).data[i];if(!a)return;const x=Math.max(a.x,b.x);
  const t=narrow()?f1(r.total/TOTAL*100):f1(r.total/TOTAL*100)+(r.abroad?`  ·  ${r.abroad} elsewhere (${f0(r.abroad/r.total*100)})`:'');ctx.fillText(t,x+6,a.y)});ctx.restore()}};
-function drawCompare(){const rows=(ovSort==='abroad'?[...brows].sort((a,b)=>b.abroad-a.abroad||b.total-a.total):brows).slice(0,15);
- document.getElementById('cmpSub').textContent=(ovSort==='abroad'?'The 15 birth countries with the most players who played for another nation.':'The 15 countries the most players were born in.')+' Bar length is the share of all 1,248 players born there. Click a bar to drill down.';
+function drawCompare(){const rows=(ovSort==='abroad'?[...brows].sort((a,b)=>b.abroad-a.abroad||b.total-a.total||a.k.localeCompare(b.k)):brows);
+ document.getElementById('cmpSub').textContent=`All ${rows.length} birth countries, ranked by `+(ovSort==='abroad'?'the number of players who played for another nation.':'the number of players born there.')+' Bar length is the share of all 1,248 players born there. Click a bar to drill down.';
+ document.getElementById('ovWrap').style.height=(rows.length*24+50)+'px';
+ document.getElementById('ovHint2').textContent=`Scroll inside the panel to see all ${rows.length} birth countries. Most have only 1 or 2 players.`;
  if(ovChart)ovChart.destroy();
  ovChart=new Chart(document.getElementById('ov'),{type:'bar',plugins:[endLab],data:{labels:rows.map(r=>r.k),datasets:[
- {label:'Played for birth country',data:rows.map(r=>r.home/TOTAL*100),backgroundColor:C.blue,stack:'s',maxBarThickness:22,borderSkipped:false},
- {label:'Played for another nation',data:rows.map(r=>r.abroad/TOTAL*100),backgroundColor:C.orange,stack:'s',maxBarThickness:22,borderRadius:{topRight:4,bottomRight:4},borderSkipped:false}]},
+ {label:'Played for birth country',data:rows.map(r=>r.home/TOTAL*100),backgroundColor:C.blue,stack:'s',maxBarThickness:18,borderSkipped:false},
+ {label:'Played for another nation',data:rows.map(r=>r.abroad/TOTAL*100),backgroundColor:C.orange,stack:'s',maxBarThickness:18,borderRadius:{topRight:4,bottomRight:4},borderSkipped:false}]},
  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',layout:{padding:{right:narrow()?40:170}},
  onClick:(e,els)=>{if(els.length)drill('birth',rows[els[0].index].k,true)},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'},
  plugins:{legend:{display:false},tooltip:{filter:i=>i.raw>0,callbacks:{label:c=>{const r=rows[c.dataIndex];const n=c.datasetIndex?r.abroad:r.home;return `${c.dataset.label}: ${n} players (${f1(c.raw)} of all players)`}}}},
- scales:{x:{stacked:true,max:8,grid:{color:C.grid},border:{color:C.axis},ticks:{color:C.ink2,callback:v=>v+'%'}},y:{stacked:true,grid:{display:false},border:{color:C.axis},ticks:{color:C.ink2,autoSkip:false}}}}});
+ scales:{x:{stacked:true,max:8,position:'top',grid:{color:C.grid},border:{color:C.axis},ticks:{color:C.ink2,callback:v=>v+'%'}},y:{stacked:true,grid:{display:false},border:{color:C.axis},ticks:{color:C.ink2,autoSkip:false}}}}});
  ovChart.$rows=rows;ovChart.update();}
 segs('ovSort',m=>{ovSort=m;drawCompare()});
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(drawCompare,200)});
 
 const cols=[['k','Birth country'],['total','Players born there'],['share','Share of all players'],['home','Played for birth country'],['abroad','Played elsewhere'],['abroadP','Played elsewhere, %'],['teams','Other teams']];
-let sortKey='abroad',sortDir=-1,showAll=false;
+let sortKey='abroad',sortDir=-1;
 function rowVals(r){return{k:r.k,total:r.total,share:r.total/TOTAL*100,home:r.isTeam?r.home:null,abroad:r.abroad,abroadP:r.abroad/r.total*100,teams:r.teams}}
 function drawTable(){const t=document.getElementById('tbl');
  t.tHead.innerHTML='<tr>'+cols.map(c=>`<th scope="col" data-k="${c[0]}" aria-sort="${sortKey===c[0]?(sortDir<0?'descending':'ascending'):'none'}">${c[1]}${sortKey===c[0]?(sortDir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
  const rs=brows.map(rowVals).sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x===y)return b.abroad-a.abroad||b.total-a.total;if(x===null)return 1;if(y===null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
- t.tBodies[0].innerHTML=(showAll?rs:rs.slice(0,20)).map(r=>`<tr data-k="${r.k}"><td>${r.k}</td><td>${r.total}</td><td>${f1(r.share)}</td><td>${r.home===null?'did not qualify':r.home}</td><td>${r.abroad}</td><td>${f0(r.abroadP)}</td><td>${r.teams}</td></tr>`).join('');
+ t.tBodies[0].innerHTML=rs.map(r=>`<tr data-k="${r.k}"><td>${r.k}</td><td>${r.total}</td><td>${f1(r.share)}</td><td>${r.home===null?'did not qualify':r.home}</td><td>${r.abroad}</td><td>${f0(r.abroadP)}</td><td>${r.teams}</td></tr>`).join('');
  t.tHead.querySelectorAll('th').forEach(th=>activate(th,()=>{const k=th.dataset.k;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==='k'?1:-1}drawTable();const n=t.tHead.querySelector(`th[data-k="${k}"]`);n&&n.focus()}));
  t.tBodies[0].querySelectorAll('tr').forEach(tr=>activate(tr,()=>drill('birth',tr.dataset.k,true)));
- document.getElementById('moreBtn').textContent=showAll?'Show top 20':`Show all ${brows.length} birth countries`;}
-document.getElementById('moreBtn').onclick=()=>{showAll=!showAll;drawTable()};
+ }
 
 let dMode='birth',dCur='France',dChart=null,dPaint=null;
 const dSel=document.getElementById('dSel');
