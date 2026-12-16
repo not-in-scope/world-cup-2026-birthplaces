@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where 2026 World Cup players were born</title>
+<meta name="description" content="All 1,248 players at the 2026 FIFA World Cup, matched to their country of birth: which countries' players played for other nations, and which squads were built from players born abroad.">
+<style>
+:root{--tp:#1a1a1a;--ts:#595959;--tm:#666;--bgn:#f3f3f1;--bd:rgba(11,11,11,.12);--surf:#fff;--serif:Georgia,'Times New Roman',serif;--acc:#257de0;--org:#f47230}
+@media (prefers-color-scheme:dark){:root{--tp:#efefef;--ts:#b0b0b0;--tm:#a3a3a3;--bgn:#262626;--bd:rgba(255,255,255,.14);--surf:#191919;--acc:#338ced;--org:#e76624}}
+body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--tp);background:var(--surf);max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+h2{font-size:18px;font-weight:500;margin:2.5rem 0 4px;padding-top:1rem;border-top:.5px solid var(--bd)}
+.sub{font-size:14px;color:var(--ts);margin:0 0 1rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:1rem 0 1.5rem}
+.tile{background:var(--bgn);border-radius:8px;padding:1rem}
+.tile .l{font-size:13px;color:var(--ts)}.tile .v{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}.tile .h{font-size:12px;color:var(--tm)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ts);margin-bottom:6px}
+.legend span{display:flex;align-items:center;gap:4px}.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.sw.b{background:var(--acc)}.sw.o{background:var(--org)}
+.seg{display:inline-flex;border:.5px solid var(--bd);border-radius:8px;overflow:hidden;margin:.25rem 0 .75rem}
+.seg button{font:inherit;font-size:13px;padding:6px 12px;border:0;background:transparent;color:var(--tp);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,select:focus-visible,th:focus-visible,tr:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select{font:inherit;font-size:14px;padding:6px 10px;border-radius:8px;border:.5px solid var(--bd);background:var(--surf);color:var(--tp);max-width:100%}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:.5rem 0 1rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:.5px solid var(--bd);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-weight:500;color:var(--ts);cursor:pointer;user-select:none}
+tbody tr{cursor:pointer}tbody tr:hover td,tbody tr:focus td{background:var(--bgn)}
+.tip{font-size:13px;color:var(--ts);min-height:20px;margin-top:4px}
+.note{font-size:12px;color:var(--tm);margin-top:12px}
+.err{font-size:13px;color:#a32d2d;padding:1rem;background:var(--bgn);border-radius:8px}
+.more{font:inherit;font-size:13px;margin-top:8px;padding:6px 12px;border-radius:8px;border:.5px solid var(--bd);background:transparent;color:var(--tp);cursor:pointer}
+ol.flows{padding-left:1.4rem;margin:.5rem 0;font-size:14px}ol.flows li{padding:3px 0}ol.flows li button{font:inherit;background:none;border:0;padding:0;color:var(--tp);cursor:pointer;text-align:left}
+ol.flows .n{color:var(--ts);font-variant-numeric:tabular-nums}
+svg path.sel{stroke:var(--tp);stroke-width:1.5}
+svg path{vector-effect:non-scaling-stroke}
+.mapbox{position:relative;border:.5px solid var(--bd);border-radius:8px;overflow:hidden}
+.zc{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px}
+.zc button{font:inherit;font-size:15px;width:32px;height:32px;border-radius:8px;border:.5px solid var(--bd);background:var(--surf);color:var(--tp);cursor:pointer;line-height:1}
+.zc button.fit{font-size:11px;width:auto;padding:0 6px}
+.zhint{font-size:12px;color:var(--tm);margin-top:4px}
+</style>
+</head>
+<body>
+<h1>Where 2026 World Cup players were born</h1>
+<p class="sub">All 1,248 players in the 48 final squads, matched to their place of birth. Start with the big picture, then pick any country or team to drill in.</p>
+<div class="tiles" id="kpis"></div>
+
+<h2>Overview map</h2>
+<div class="seg" id="ovMode" role="group" aria-label="Map view"><button data-m="birth" aria-pressed="true">Where players were born</button><button data-m="abroad" aria-pressed="false">Squads born abroad</button></div>
+<p class="sub" id="ovSub"></p>
+<div class="legend" id="ovLegend"></div>
+<div class="mapbox"><div id="ovMap"></div><div class="zc" id="ovZ"></div></div><div class="zhint" id="ovHint"></div>
+<div class="tip" id="ovTip" aria-live="polite"></div>
+
+<h2>Teams with the most players born abroad</h2>
+<p class="sub">Share of each 26-player squad born outside the country it played for. Top 20 of 48 shown. Click a bar to see where that squad was born.</p>
+<div id="tmWrap" style="position:relative;height:700px"><canvas id="tm" role="img" aria-label="Ranked bar chart of World Cup teams by percent of squad born abroad"></canvas></div>
+<button class="more" id="tmMore">Show all 48 teams</button>
+
+<h2>Biggest birth-country-to-team flows</h2>
+<p class="sub">The largest groups of players born in one country who played for a different team.</p>
+<ol class="flows" id="flows"></ol>
+
+<h2>Compare birth countries</h2>
+<div class="seg" id="ovSort" role="group" aria-label="Rank birth countries by"><button data-m="abroad" aria-pressed="true">Most played elsewhere</button><button data-m="total" aria-pressed="false">Most born there</button></div>
+<p class="sub" id="cmpSub"></p>
+<div class="legend"><span><i class="sw b"></i>Played for their birth country</span><span><i class="sw o"></i>Played for another nation</span></div>
+<div style="position:relative;height:560px"><canvas id="ov" role="img" aria-label="Share of all World Cup players by birth country, top 15"></canvas></div>
+<div class="tw"><table id="tbl" style="margin-top:1.25rem"><thead></thead><tbody></tbody></table></div>
+<button class="more" id="moreBtn"></button>
+
+<h2 id="dh">Drill down</h2>
+<div class="ctl">
+<div class="seg" id="dMode" role="group" aria-label="Drill down by" style="margin:0"><button data-m="birth" aria-pressed="true">Born in a country</button><button data-m="team" aria-pressed="false">A team's squad</button></div>
+<select id="dSel" aria-label="Country or team"></select>
+</div>
+<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+<span id="hero" style="font-family:var(--serif);font-size:60px;font-weight:500;line-height:1"></span>
+<span id="heroTxt" style="font-size:15px;color:var(--ts);max-width:480px"></span>
+</div>
+<div class="tiles" id="dTiles"></div>
+<div style="font-size:14px;font-weight:500;margin-bottom:4px" id="dMapTitle"></div>
+<div class="legend" id="dLegend"></div>
+<div class="mapbox"><div id="dMap"></div><div class="zc" id="dZ"></div></div><div class="zhint" id="dHint"></div>
+<div class="tip" id="dTip" aria-live="polite"></div>
+<div style="font-size:14px;font-weight:500;margin:1.5rem 0 4px" id="dBarTitle"></div>
+<div class="legend" id="dBarLegend"></div>
+<div id="dBarWrap" style="position:relative"><canvas id="dBar" role="img" aria-label="Drill-down bar chart"></canvas></div>
+
+<p class="note">Method: squads from Wikipedia's "2026 FIFA World Cup squads" page (48 teams × 26 players). Each player's place of birth comes from Wikidata (property P19), mapped to its present-day country. UK-born players are assigned to England, Scotland, Wales or Northern Ireland, and players born in the Kingdom of the Netherlands to the Netherlands or Curaçao. Overseas regions count with their parent country (for example, French Guiana counts as France). These counts match The Athletic's published totals (France 99, Netherlands 67, Germany 50, England 47). Counts are by birthplace, not citizenship. Zoom the maps with the + and − buttons, Ctrl + scroll or a pinch. Shares of all players are shown to one decimal place; shares of a 26-player squad are whole percents. England, Scotland, the Isle of Man, Curaçao and Cape Verde have no separate shape on the world map, so they're drawn as dots. On touch screens, tap a country once for details and again to drill down. Data pulled December 16, 2026. Download the data: <a href="data/world_cup_2026_birth_countries.csv">CSV</a>.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+const PAIRS=[["Czech Republic","Czech Republic",26],["Mexico","Mexico",21],["Spain","Mexico",1],["Argentina","Mexico",1],["Colombia","Mexico",1],["United States","Mexico",2],["South Africa","South Africa",26],["South Korea","South Korea",25],["Germany","South Korea",1],["Bosnia and Herzegovina","Bosnia and Herzegovina",10],["Sweden","Bosnia and Herzegovina",3],["Slovenia","Bosnia and Herzegovina",2],["Germany","Bosnia and Herzegovina",4],["Austria","Bosnia and Herzegovina",2],["Serbia","Bosnia and Herzegovina",1],["Croatia","Bosnia and Herzegovina",1],["Denmark","Bosnia and Herzegovina",1],["United States","Bosnia and Herzegovina",1],["Switzerland","Bosnia and Herzegovina",1],["Canada","Canada",19],["England","Canada",3],["Ivory Coast","Canada",1],["United States","Canada",1],["Nigeria","Canada",1],["Ghana","Canada",1],["Qatar","Qatar",16],["Portugal","Qatar",1],["Brazil","Qatar",1],["Senegal","Qatar",1],["Egypt","Qatar",1],["Belgium","Qatar",1],["Ghana","Qatar",1],["France","Qatar",1],["Algeria","Qatar",1],["Sudan","Qatar",1],["Tunisia","Qatar",1],["Switzerland","Switzerland",23],["Cameroon","Switzerland",2],["England","Switzerland",1],["Brazil","Brazil",25],["Colombia","Brazil",1],["France","Haiti",12],["Haiti","Haiti",9],["Switzerland","Haiti",1],["United States","Haiti",2],["Canada","Haiti",2],["Canada","Morocco",1],["Spain","Morocco",6],["Netherlands","Morocco",3],["Morocco","Morocco",7],["France","Morocco",6],["Belgium","Morocco",3],["England","Scotland",5],["Scotland","Scotland",19],["Isle of Man","Scotland",1],["Australia","Scotland",1],["Australia","Australia",18],["Croatia","Australia",1],["Italy","Australia",1],["Guinea","Australia",1],["Kenya","Australia",1],["Tanzania","Australia",1],["Scotland","Australia",2],["Belgium","Australia",1],["Paraguay","Paraguay",21],["Argentina","Paraguay",3],["Brazil","Paraguay",1],["Uruguay","Paraguay",1],["Turkey","Turkey",16],["Germany","Turkey",5],["Netherlands","Turkey",3],["Sweden","Turkey",1],["Austria","Turkey",1],["United States","United States",20],["Netherlands","United States",1],["England","United States",3],["Germany","United States",1],["Mexico","United States",1],["Netherlands","Curaçao",25],["Curaçao","Curaçao",1],["Argentina","Ecuador",1],["Ecuador","Ecuador",23],["Germany","Ecuador",1],["Spain","Ecuador",1],["Germany","Germany",25],["Uzbekistan","Germany",1],["France","Ivory Coast",8],["Ivory Coast","Ivory Coast",17],["Burkina Faso","Ivory Coast",1],["United States","Japan",1],["Japan","Japan",25],["Netherlands","Netherlands",25],["Zambia","Netherlands",1],["Sweden","Sweden",26],["Tunisia","Tunisia",11],["France","Tunisia",7],["Netherlands","Tunisia",1],["Saudi Arabia","Tunisia",1],["Germany","Tunisia",2],["Canada","Tunisia",1],["Sweden","Tunisia",1],["Denmark","Tunisia",1],["Norway","Tunisia",1],["Belgium","Belgium",25],["Senegal","Belgium",1],["Egypt","Egypt",25],["France","Egypt",1],["Iran","Iran",25],["Germany","Iran",1],["New Zealand","New Zealand",21],["England","New Zealand",2],["Netherlands","New Zealand",1],["Scotland","New Zealand",1],["Australia","New Zealand",1],["Cape Verde","Cape Verde",12],["Ireland","Cape Verde",1],["France","Cape Verde",3],["Netherlands","Cape Verde",6],["Portugal","Cape Verde",3],["United States","Cape Verde",1],["Saudi Arabia","Saudi Arabia",26],["Spain","Spain",25],["France","Spain",1],["Uruguay","Uruguay",23],["Argentina","Uruguay",1],["United States","Uruguay",1],["Spain","Uruguay",1],["Republic of the Congo","France",1],["France","France",23],["Italy","France",1],["England","France",1],["Iraq","Iraq",17],["Sweden","Iraq",4],["Germany","Iraq",2],["England","Iraq",1],["Norway","Iraq",1],["Denmark","Iraq",1],["Norway","Norway",24],["England","Norway",2],["France","Senegal",10],["Senegal","Senegal",15],["Germany","Senegal",1],["France","Algeria",13],["Algeria","Algeria",10],["Netherlands","Algeria",1],["Belgium","Algeria",1],["Germany","Algeria",1],["Argentina","Argentina",25],["Sweden","Argentina",1],["Austria","Austria",26],["Jordan","Jordan",24],["United States","Jordan",1],["Germany","Jordan",1],["Colombia","Colombia",26],["France","DR Congo",11],["England","DR Congo",2],["DR Congo","DR Congo",6],["Belgium","DR Congo",5],["Switzerland","DR Congo",2],["Switzerland","Portugal",1],["Portugal","Portugal",24],["Brazil","Portugal",1],["Kazakhstan","Uzbekistan",1],["Uzbekistan","Uzbekistan",25],["Croatia","Croatia",15],["Germany","Croatia",5],["Bosnia and Herzegovina","Croatia",3],["Austria","Croatia",2],["Switzerland","Croatia",1],["England","England",24],["Ivory Coast","England",1],["Sierra Leone","England",1],["Ghana","Ghana",18],["France","Ghana",3],["England","Ghana",3],["Spain","Ghana",1],["Netherlands","Ghana",1],["Panama","Panama",26]];
+const TOTAL=1248,SQUAD=26;
+const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener&&mq.addEventListener('change',()=>location.reload());
+const ATLAS={'Czech Republic':'Czechia','Ivory Coast':"Côte d'Ivoire",'DR Congo':'Dem. Rep. Congo','Republic of the Congo':'Congo','United States':'United States of America','Bosnia and Herzegovina':'Bosnia and Herz.'};
+const DOTS={'England':[-0.5,52.0],'Scotland':[-4.0,57.2],'Isle of Man':[-7.5,54.2],'Curaçao':[-68.99,12.17],'Cape Verde':[-23.6,15.1]};
+const aName=c=>ATLAS[c]||c;
+const dark=mq.matches;
+const C={blue:dark?'#338ced':'#257de0',orange:dark?'#e76624':'#f47230',grid:dark?'#303030':'#e7e7e7',axis:dark?'#474747':'#c2c2c2',ink:dark?'#efefef':'#1a1a1a',ink2:dark?'#b0b0b0':'#595959',land:dark?'#2a2a2a':'#ececec',edge:dark?'#191919':'#fff'};
+const BLUES=['#B5D4F4','#85B7EB','#378ADD','#185FA5','#0C447C'];
+const CORALS=['#F5C4B3','#F0997B','#D85A30','#993C1D','#712B13'];
+const scale=(bins,ramp)=>v=>{let i=0;bins.forEach((b,k)=>{if(v>=b)i=k});return ramp[i]};
+const SQ_BINS=[0,10,25,40,55],SQ_LAB=['under 10%','10% to under 25%','25% to under 40%','40% to under 55%','55% or more'];
+const BR_BINS=[0,1,2,3,5],BR_LAB=['under 1%','1% to under 2%','2% to under 3%','3% to under 5%','5% or more'];
+const f1=v=>(Math.round(v*10)/10).toFixed(1)+'%',f0=v=>Math.round(v)+'%';
+const legendHtml=(lab,ramp,suffix)=>lab.map((l,i)=>`<span><i class="sw" style="background:${ramp[i]}"></i>${l}${suffix||''}</span>`).join('');
+const narrow=()=>window.innerWidth<560;
+const isTouch=matchMedia('(hover: none)').matches;
+
+const TEAMS=[...new Set(PAIRS.map(p=>p[1]))].sort();
+const BIRTHS={};PAIRS.forEach(([b,t,n])=>{(BIRTHS[b]=BIRTHS[b]||{total:0,to:{}});BIRTHS[b].total+=n;BIRTHS[b].to[t]=n;});
+const SQ={};PAIRS.forEach(([b,t,n])=>{(SQ[t]=SQ[t]||{});SQ[t][b]=n;});
+const homeOf=c=>(BIRTHS[c]&&BIRTHS[c].to[c])||0;
+const brows=Object.entries(BIRTHS).map(([k,v])=>({k,total:v.total,home:homeOf(k),abroad:v.total-homeOf(k),teams:Object.keys(v.to).filter(t=>t!==k).length,isTeam:TEAMS.includes(k)})).sort((a,b)=>b.total-a.total||a.k.localeCompare(b.k));
+const foreignTotal=PAIRS.filter(p=>p[0]!==p[1]).reduce((s,p)=>s+p[2],0);
+const abroadN=t=>SQUAD-(SQ[t][t]||0);
+const SQpct=t=>abroadN(t)/SQUAD*100;
+const teamRank=[...TEAMS].sort((a,b)=>SQpct(b)-SQpct(a)||a.localeCompare(b));
+const exportTop=[...brows].sort((a,b)=>b.abroad-a.abroad||b.total-a.total)[0];
+
+document.getElementById('kpis').innerHTML=[
+['Born outside the country they played for',f1(foreignTotal/TOTAL*100),`${foreignTotal} of ${TOTAL.toLocaleString()} players, about 1 in ${Math.round(TOTAL/foreignTotal)}`],
+['Birth countries',String(brows.length),'in 48 squads'],
+['Most players playing elsewhere',exportTop.k,`${exportTop.abroad} born there played for other nations`],
+['Squad most born abroad',teamRank[0],`${abroadN(teamRank[0])} of 26 players (${f0(SQpct(teamRank[0]))})`]
+].map(t=>`<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="h">${t[2]}</div></div>`).join('');
+
+function segs(id,onPick){const g=document.getElementById(id);g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));onPick(b.dataset.m)}));}
+function setSeg(id,m){document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===m)));}
+function activate(el,fn){el.tabIndex=0;el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});}
+
+let feats=null;const W=800,H=410;
+const proj=d3.geoNaturalEarth1().fitExtent([[0,4],[W,H-4]],{type:'Sphere'});const path=d3.geoPath(proj);
+function makeMap(sel,label,zId,hintId,withFit){const svg=d3.select(sel).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('width','100%').style('display','block').attr('role','img').attr('aria-label',label);
+ const g=svg.append('g');const m={svg,g,k:1,land:g.append('g'),dots:g.append('g'),lab:g.append('g')};
+ const setTouch=()=>svg.style('touch-action',m.k>1.01?'none':'pan-y');
+ m.zoom=d3.zoom().scaleExtent([1,12]).translateExtent([[0,0],[W,H]])
+  .filter(e=>{if(e.type==='wheel')return e.ctrlKey||e.metaKey;if(e.type==='touchstart')return m.k>1.01||(e.touches&&e.touches.length>1);if(e.type==='dblclick')return true;return !e.button&&m.k>1.01})
+  .on('zoom',e=>{m.k=e.transform.k;g.attr('transform',e.transform);m.dots.selectAll('circle').attr('r',function(){return (+this.dataset.r)/m.k}).attr('stroke-width',1.5/m.k);m.lab.selectAll('text').attr('font-size',11/m.k).attr('stroke-width',3/m.k).attr('dy',function(){return (+this.dataset.dy||0)/m.k});setTouch();svg.style('cursor',m.k>1.01?'grab':null)});
+ svg.call(m.zoom);setTouch();
+ const z=document.getElementById(zId);
+ const btn=(t,lab,fn,cls)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',lab);b.title=lab;if(cls)b.className=cls;b.onclick=fn;z.appendChild(b);return b};
+ btn('+','Zoom in',()=>svg.transition().duration(250).call(m.zoom.scaleBy,1.8));
+ btn('−','Zoom out',()=>svg.transition().duration(250).call(m.zoom.scaleBy,1/1.8));
+ btn('⟲','Reset to whole world',()=>svg.transition().duration(300).call(m.zoom.transform,d3.zoomIdentity));
+ if(withFit)m.fitBtn=btn('Fit','Zoom to the highlighted countries',()=>m.fitTo&&m.fitTo(),'fit');
+ document.getElementById(hintId).textContent=isTouch?'Pinch or use + and − to zoom. Once zoomed in, drag to move.':'Use + and −, Ctrl + scroll, or double-click to zoom. Once zoomed in, drag to move.';
+ m.zoomToBounds=(b)=>{if(!b)return;const [[x0,y0],[x1,y1]]=b;const dx=Math.max(x1-x0,40),dy=Math.max(y1-y0,30),cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const k=Math.max(1,Math.min(6,0.85/Math.max(dx/W,dy/H)));const t=d3.zoomIdentity.translate(W/2,H/2).scale(k).translate(-cx,-cy);svg.transition().duration(600).call(m.zoom.transform,t)};
+ return m;}
+const ovM=makeMap('#ovMap','World map, overview','ovZ','ovHint',false),dM=makeMap('#dMap','World map, drill-down','dZ','dHint',true);
+const DEF_OV=isTouch?'Tap a country for details, tap again to drill down.':'Hover a country for details. Click to drill down.';
+const DEF_D=isTouch?'Tap a country for details, tap again to drill down.':'Hover a country for details. Click to drill down.';
+document.getElementById('ovTip').textContent=DEF_OV;document.getElementById('dTip').textContent=DEF_D;
+function paint(m,values,color,onTip,onClick,selName,tipEl,defTip,labelMin,fmt){
+ if(!feats)return;m.svg.attr('aria-label',m.svg.attr('aria-label'));const byA={};Object.entries(values).forEach(([c])=>{byA[aName(c)]=c});
+ let armed=null;
+ const act=c=>{if(c===undefined)return;if(isTouch&&armed!==c){armed=c;tipEl.textContent=onTip(c);return}if(onClick)onClick(c)};
+ m.land.selectAll('path').data(feats).join('path').attr('d',path).attr('stroke',C.edge).attr('stroke-width',.5)
+ .attr('class',f=>byA[f.properties.name]===selName?'sel':null)
+ .attr('fill',f=>{const c=byA[f.properties.name];return c!==undefined&&values[c]>0?color(values[c]):C.land})
+ .style('cursor',f=>byA[f.properties.name]!==undefined&&onClick?'pointer':'default')
+ .on('mousemove',(e,f)=>{const c=byA[f.properties.name];tipEl.textContent=c!==undefined?onTip(c):defTip})
+ .on('mouseleave',()=>{tipEl.textContent=defTip})
+ .on('click',(e,f)=>act(byA[f.properties.name]));
+ m.land.on('mouseleave',()=>{tipEl.textContent=defTip});
+ const dots=Object.keys(values).filter(c=>DOTS[c]&&values[c]>0);
+ m.dots.selectAll('circle').data(dots,d=>d).join('circle').attr('cx',c=>proj(DOTS[c])[0]).attr('cy',c=>proj(DOTS[c])[1]).attr('data-r',c=>c==='Isle of Man'?3.5:5).attr('r',c=>(c==='Isle of Man'?3.5:5)/m.k)
+ .attr('fill',c=>color(values[c])).attr('stroke',c=>c===selName?C.ink:C.edge).attr('stroke-width',1.5/m.k).style('cursor','pointer')
+ .attr('tabindex',0).attr('role','button').attr('aria-label',c=>onTip(c))
+ .on('mousemove',(e,c)=>tipEl.textContent=onTip(c)).on('mouseleave',()=>{tipEl.textContent=defTip}).on('click',(e,c)=>act(c))
+ .on('keydown',(e,c)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick&&onClick(c)}});
+ const labs=Object.entries(values).filter(([c,v])=>v>=labelMin).map(([c])=>c);
+ m.lab.selectAll('text').data(labs,d=>d).join('text').attr('text-anchor','middle').attr('font-size',11/m.k).attr('font-weight',500)
+ .attr('fill','#1a1a1a').attr('stroke','#fff').attr('stroke-width',3/m.k).attr('paint-order','stroke').style('pointer-events','none')
+ .attr('x',c=>pos(c)[0]).attr('y',c=>pos(c)[1]).attr('data-dy',c=>DOTS[c]?-9:0).attr('dy',c=>(DOTS[c]?-9:0)/m.k).text(c=>fmt(values[c]));
+ m.fitTo=()=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,n=0;const add=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d);n++};
+  Object.keys(values).forEach(c=>{if(!(values[c]>0))return;if(DOTS[c]){const p=proj(DOTS[c]);add(p[0]-8,p[1]-8,p[0]+8,p[1]+8);return}const f=feats.find(f=>f.properties.name===aName(c));if(!f)return;
+   if(['United States','Canada'].includes(c)){const p=pos(c);add(p[0]-30,p[1]-20,p[0]+30,p[1]+20);return}const b=path.bounds(f);add(b[0][0],b[0][1],b[1][0],b[1][1])});
+  if(n)m.zoomToBounds([[x0-15,y0-15],[x1+15,y1+15]])};}
+const FIX={'France':[2.5,46.5],'United States':[-98,39],'Netherlands':[5.5,52.3],'Canada':[-100,57],'Norway':[9,61]};
+function pos(c){if(DOTS[c])return proj(DOTS[c]);if(FIX[c])return proj(FIX[c]);const f=feats.find(f=>f.properties.name===aName(c));return f?path.centroid(f):[-99,-99];}
+
+let ovMode='birth';
+function drawOverview(){
+ const tip=document.getElementById('ovTip');
+ if(ovMode==='birth'){
+  document.getElementById('ovSub').textContent='Each country is shaded by its share of all 1,248 players born there. Select a country to see which teams its players played for.';
+  document.getElementById('ovLegend').innerHTML=legendHtml(BR_LAB,BLUES,' of all players');
+  const v={};brows.forEach(r=>v[r.k]=r.total/TOTAL*100);
+  paint(ovM,v,scale(BR_BINS,BLUES),c=>{const r=brows.find(r=>r.k===c);return `${c}: ${r.total} players born here (${f1(r.total/TOTAL*100)} of all)`+(r.abroad?`, ${r.abroad} played for other nations`:'')},c=>drill('birth',c,true),null,tip,DEF_OV,6,f1);
+ }else{
+  document.getElementById('ovSub').textContent="Each team's country is shaded by the share of its 26-player squad born somewhere else. Select a country to see where its squad was born.";
+  document.getElementById('ovLegend').innerHTML=legendHtml(SQ_LAB,CORALS,' of squad');
+  const v={};TEAMS.forEach(t=>v[t]=SQpct(t));
+  paint(ovM,v,scale(SQ_BINS,CORALS),c=>`${c}: ${abroadN(c)} of 26 players born outside ${c} (${f0(SQpct(c))})`,c=>drill('team',c,true),null,tip,DEF_OV,70,f0);
+ }}
+segs('ovMode',m=>{ovMode=m;drawOverview()});
+
+const axisOpts=(max,fmt)=>({x:{max,grid:{color:C.grid},border:{color:C.axis},ticks:{color:C.ink2,callback:fmt}},y:{grid:{display:false},border:{color:C.axis},ticks:{color:C.ink2,autoSkip:false}}});
+let tmAll=false,tmChart=null;
+function drawTeams(){const list=tmAll?teamRank:teamRank.slice(0,20);
+ document.getElementById('tmWrap').style.height=(list.length*30+60)+'px';
+ document.getElementById('tmMore').textContent=tmAll?'Show top 20':'Show all 48 teams';
+ if(tmChart)tmChart.destroy();
+ tmChart=new Chart(document.getElementById('tm'),{type:'bar',data:{labels:list,datasets:[{data:list.map(SQpct),backgroundColor:C.orange,borderRadius:{topRight:4,bottomRight:4},borderSkipped:'left',maxBarThickness:20}]},
+ options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',onClick:(e,els)=>{if(els.length)drill('team',list[els[0].index],true)},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'},
+ plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=list[c.dataIndex];const top=Object.entries(SQ[t]).filter(([b])=>b!==t).sort((a,b)=>b[1]-a[1])[0];return [`${f0(c.raw)} born abroad (${abroadN(t)} of 26)`].concat(top?[`Most from ${top[0]}: ${top[1]}`]:[])}}}},scales:axisOpts(100,v=>v+'%')}});}
+document.getElementById('tmMore').onclick=()=>{tmAll=!tmAll;drawTeams()};
+
+const flows=PAIRS.filter(p=>p[0]!==p[1]).sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0])).slice(0,12);
+document.getElementById('flows').innerHTML=flows.map(([b,t,n])=>`<li><button data-t="${t}">Born in ${b} → played for ${t}</button> <span class="n">${n} players, ${f0(n/SQUAD*100)} of ${t}'s squad</span></li>`).join('');
+document.querySelectorAll('#flows button').forEach(b=>b.onclick=()=>drill('team',b.dataset.t,true));
+
+let ovSort='abroad',ovChart=null;
+const endLab={id:'endLab',afterDatasetsDraw(ch){const{ctx}=ch;const rows=ch.$rows;ctx.save();ctx.font='12px -apple-system,Segoe UI,sans-serif';ctx.fillStyle=C.ink2;ctx.textBaseline='middle';
+ rows.forEach((r,i)=>{const a=ch.getDatasetMeta(0).data[i],b=ch.getDatasetMeta(1).data[i];if(!a)return;const x=Math.max(a.x,b.x);
+ const t=narrow()?f1(r.total/TOTAL*100):f1(r.total/TOTAL*100)+(r.abroad?`  ·  ${r.abroad} elsewhere (${f0(r.abroad/r.total*100)})`:'');ctx.fillText(t,x+6,a.y)});ctx.restore()}};
+function drawCompare(){const rows=(ovSort==='abroad'?[...brows].sort((a,b)=>b.abroad-a.abroad||b.total-a.total):brows).slice(0,15);
+ document.getElementById('cmpSub').textContent=(ovSort==='abroad'?'The 15 birth countries with the most players who played for another nation.':'The 15 countries the most players were born in.')+' Bar length is the share of all 1,248 players born there. Click a bar to drill down.';
+ if(ovChart)ovChart.destroy();
+ ovChart=new Chart(document.getElementById('ov'),{type:'bar',plugins:[endLab],data:{labels:rows.map(r=>r.k),datasets:[
+ {label:'Played for birth country',data:rows.map(r=>r.home/TOTAL*100),backgroundColor:C.blue,stack:'s',maxBarThickness:22,borderSkipped:false},
+ {label:'Played for another nation',data:rows.map(r=>r.abroad/TOTAL*100),backgroundColor:C.orange,stack:'s',maxBarThickness:22,borderRadius:{topRight:4,bottomRight:4},borderSkipped:false}]},
+ options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',layout:{padding:{right:narrow()?40:170}},
+ onClick:(e,els)=>{if(els.length)drill('birth',rows[els[0].index].k,true)},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'},
+ plugins:{legend:{display:false},tooltip:{filter:i=>i.raw>0,callbacks:{label:c=>{const r=rows[c.dataIndex];const n=c.datasetIndex?r.abroad:r.home;return `${c.dataset.label}: ${n} players (${f1(c.raw)} of all players)`}}}},
+ scales:{x:{stacked:true,max:8,grid:{color:C.grid},border:{color:C.axis},ticks:{color:C.ink2,callback:v=>v+'%'}},y:{stacked:true,grid:{display:false},border:{color:C.axis},ticks:{color:C.ink2,autoSkip:false}}}}});
+ ovChart.$rows=rows;ovChart.update();}
+segs('ovSort',m=>{ovSort=m;drawCompare()});
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(drawCompare,200)});
+
+const cols=[['k','Birth country'],['total','Players born there'],['share','Share of all players'],['home','Played for birth country'],['abroad','Played elsewhere'],['abroadP','Played elsewhere, %'],['teams','Other teams']];
+let sortKey='abroad',sortDir=-1,showAll=false;
+function rowVals(r){return{k:r.k,total:r.total,share:r.total/TOTAL*100,home:r.isTeam?r.home:null,abroad:r.abroad,abroadP:r.abroad/r.total*100,teams:r.teams}}
+function drawTable(){const t=document.getElementById('tbl');
+ t.tHead.innerHTML='<tr>'+cols.map(c=>`<th scope="col" data-k="${c[0]}" aria-sort="${sortKey===c[0]?(sortDir<0?'descending':'ascending'):'none'}">${c[1]}${sortKey===c[0]?(sortDir<0?' ↓':' ↑'):''}</th>`).join('')+'</tr>';
+ const rs=brows.map(rowVals).sort((a,b)=>{const x=a[sortKey],y=b[sortKey];if(x===y)return b.abroad-a.abroad||b.total-a.total;if(x===null)return 1;if(y===null)return -1;return (typeof x==='string'?x.localeCompare(y):x-y)*sortDir});
+ t.tBodies[0].innerHTML=(showAll?rs:rs.slice(0,20)).map(r=>`<tr data-k="${r.k}"><td>${r.k}</td><td>${r.total}</td><td>${f1(r.share)}</td><td>${r.home===null?'did not qualify':r.home}</td><td>${r.abroad}</td><td>${f0(r.abroadP)}</td><td>${r.teams}</td></tr>`).join('');
+ t.tHead.querySelectorAll('th').forEach(th=>activate(th,()=>{const k=th.dataset.k;if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==='k'?1:-1}drawTable();const n=t.tHead.querySelector(`th[data-k="${k}"]`);n&&n.focus()}));
+ t.tBodies[0].querySelectorAll('tr').forEach(tr=>activate(tr,()=>drill('birth',tr.dataset.k,true)));
+ document.getElementById('moreBtn').textContent=showAll?'Show top 20':`Show all ${brows.length} birth countries`;}
+document.getElementById('moreBtn').onclick=()=>{showAll=!showAll;drawTable()};
+
+let dMode='birth',dCur='France',dChart=null,dPaint=null;
+const dSel=document.getElementById('dSel');
+function fillSel(){dSel.innerHTML=(dMode==='birth'?brows.map(r=>[r.k,`${r.k} (${r.total} born there)`]):teamRank.map(t=>[t,`${t} (${f0(SQpct(t))} born abroad)`])).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');dSel.value=dCur;}
+dSel.onchange=()=>drill(dMode,dSel.value);
+segs('dMode',m=>{let c=dCur;if(m==='team'&&!TEAMS.includes(c))c=teamRank[0];drill(m,c)});
+function tiles(arr){document.getElementById('dTiles').innerHTML=arr.map(t=>`<div class="tile"><div class="l">${t[0]}</div><div class="v">${t[1]}</div><div class="h">${t[2]}</div></div>`).join('');}
+function drill(mode,c,scroll){dMode=mode;dCur=c;setSeg('dMode',mode);fillSel();
+ const tip=document.getElementById('dTip');let items,values,homeKey=c;
+ if(mode==='birth'){const r=brows.find(r=>r.k===c);const B=BIRTHS[c];
+  document.getElementById('dh').textContent='Drill down: players born in '+c;
+  document.getElementById('hero').textContent=f0(r.abroad/r.total*100);
+  document.getElementById('heroTxt').textContent=`of the ${r.total} players born in ${c} played for a country other than ${c}`+(r.isTeam?'':` (${c} did not qualify)`);
+  const others=Object.entries(B.to).filter(([t])=>t!==c).sort((a,b)=>b[1]-a[1]);
+  tiles([['Share of all players',f1(r.total/TOTAL*100),`${r.total} of 1,248`],
+   r.isTeam?[`${c}'s own squad`,f0(r.home/SQUAD*100),`${r.home} of 26 born in ${c}`]:[`${c}'s own squad`,'–','did not qualify'],
+   ['Played for other nations',String(r.abroad),`across ${r.teams} team${r.teams===1?'':'s'}`],
+   others.length?['Biggest share, other team',f0(others[0][1]/SQUAD*100),`${others[0][0]}: ${others[0][1]} of 26`]:['Other teams','–','none']]);
+  document.getElementById('dMapTitle').textContent=`Share of each squad born in ${c}`;
+  document.getElementById('dBarTitle').textContent=`Ranked: percent of each 26-player squad born in ${c}`;
+  document.getElementById('dBarLegend').innerHTML=`<span><i class="sw b"></i>${c}'s own team</span><span><i class="sw o"></i>Other national teams</span>`;
+  values={};Object.entries(B.to).forEach(([t,n])=>values[t]=n/SQUAD*100);
+  items=Object.entries(B.to).sort((a,b)=>b[1]-a[1]);
+  dPaint=()=>paint(dM,values,scale(SQ_BINS,BLUES),t=>`${t}: ${B.to[t]} of 26 players born in ${c} (${f0(B.to[t]/SQUAD*100)})${t===c?', home team':''}`,t=>drill('team',t),c,tip,DEF_D,25,f0);
+ }else{const S=SQ[c];const home=S[c]||0;
+  document.getElementById('dh').textContent=`Drill down: where ${c}'s squad was born`;
+  document.getElementById('hero').textContent=f0(abroadN(c)/SQUAD*100);
+  document.getElementById('heroTxt').textContent=`of ${c}'s 26 players were born outside ${c}`;
+  const others=Object.entries(S).filter(([b])=>b!==c).sort((a,b)=>b[1]-a[1]);
+  tiles([['Born in '+c,`${home} of 26`,f0(home/SQUAD*100)+' of squad'],
+   ['Birth countries in squad',String(Object.keys(S).length),'including '+c],
+   others.length?['Top foreign birthplace',others[0][0],`${others[0][1]} players, ${f0(others[0][1]/SQUAD*100)} of squad`]:['Top foreign birthplace','–','none'],
+   ['Rank for share born abroad',`${teamRank.indexOf(c)+1} of 48`,'1 = most born abroad']]);
+  document.getElementById('dMapTitle').textContent=`Where ${c}'s players were born (share of the 26-player squad)`;
+  document.getElementById('dBarTitle').textContent=`Ranked: birth countries of ${c}'s squad`;
+  document.getElementById('dBarLegend').innerHTML=`<span><i class="sw b"></i>Born in ${c}</span><span><i class="sw o"></i>Born elsewhere</span>`;
+  values={};Object.entries(S).forEach(([b,n])=>values[b]=n/SQUAD*100);
+  items=Object.entries(S).sort((a,b)=>b[1]-a[1]);
+  dPaint=()=>paint(dM,values,scale(SQ_BINS,BLUES),b=>`${b}: ${S[b]} of 26 ${c} players born here (${f0(S[b]/SQUAD*100)})`,b=>BIRTHS[b]&&drill('birth',b),c,tip,DEF_D,25,f0);
+ }
+ dPaint();dM.fitTo&&feats&&dM.fitTo();
+ document.getElementById('dLegend').innerHTML=legendHtml(SQ_LAB,BLUES,' of squad');
+ document.getElementById('dBarWrap').style.height=(items.length*32+50)+'px';
+ if(dChart)dChart.destroy();
+ dChart=new Chart(document.getElementById('dBar'),{type:'bar',data:{labels:items.map(x=>x[0]),datasets:[{data:items.map(x=>x[1]/SQUAD*100),backgroundColor:items.map(x=>x[0]===homeKey?C.blue:C.orange),borderRadius:{topRight:4,bottomRight:4},borderSkipped:'left',maxBarThickness:22}]},
+ options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',onClick:(e,els)=>{if(!els.length)return;const k=items[els[0].index][0];if(mode==='birth')drill('team',k);else if(BIRTHS[k])drill('birth',k)},
+ onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':'default'},
+ plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>`${f0(x.raw)} (${items[x.dataIndex][1]} of 26)`}}},scales:axisOpts(100,v=>v+'%')}});
+ if(scroll)document.getElementById('dh').scrollIntoView({behavior:'smooth'});}
+
+drawTeams();drawCompare();drawTable();drill('birth','France');
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(w=>{feats=topojson.feature(w,w.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');drawOverview();dPaint&&dPaint();dM.fitTo&&dM.fitTo();})
+.catch(()=>{['ovMap','dMap'].forEach(id=>{document.getElementById(id).innerHTML='<div class="err">The world map could not load. Check your internet connection and reload the page. The charts and table below still work.</div>'})});
+</script>
+</body>
+</html>
